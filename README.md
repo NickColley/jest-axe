@@ -7,11 +7,13 @@
 Custom [Jest][Jest] matcher for [axe](https://github.com/dequelabs/axe-core) for testing accessibility
 
 ## ⚠️✋ This project does not guarantee that what you build is accessible.
+
 The GDS Accessibility team found that around [~30% of access barriers are missed by automated testing](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage).
 
 Tools like axe are similar to [code linters](https://en.wikipedia.org/wiki/Lint_%28software%29) such as [eslint](https://eslint.org/) or [stylelint](https://stylelint.io/): they can find common issues but cannot guarantee that what you build works for users.
 
 You'll also need to:
+
 - test your interface with the [assistive technologies that real users use](https://www.gov.uk/service-manual/technology/testing-with-assistive-technologies#when-to-test) (see also [WebAIM's survey results](https://webaim.org/projects/screenreadersurvey8/#primary)).
 - include disabled people in user research.
 
@@ -20,6 +22,7 @@ You'll also need to:
 Color contrast checks do not work in JSDOM so are turned off in jest-axe.
 
 ## Installation:
+
 ```bash
 npm install --save-dev jest jest-axe jest-environment-jsdom
 ```
@@ -36,18 +39,18 @@ npm install --save-dev @types/jest-axe
 /**
  * @jest-environment jsdom
  */
-const { axe, toHaveNoViolations } = require('jest-axe')
+const { axe, toHaveNoViolations } = require("jest-axe");
 
-expect.extend(toHaveNoViolations)
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage', async () => {
-  const render = () => '<img src="#"/>'
+it("should demonstrate this matcher`s usage", async () => {
+  const render = () => '<img src="#"/>';
 
   // pass anything that outputs html to axe
-  const html = render()
+  const html = render();
 
-  expect(await axe(html)).toHaveNoViolations()
-})
+  expect(await axe(html)).toHaveNoViolations();
+});
 ```
 
 ![Screenshot of the resulting output from the usage example](example-cli.png)
@@ -58,36 +61,36 @@ it('should demonstrate this matcher`s usage', async () => {
 ### Testing React
 
 ```javascript
-const React = require('react')
-const { render } =  require('react-dom')
-const App = require('./app')
+const React = require("react");
+const { render } = require("react-dom");
+const App = require("./app");
 
-const { axe, toHaveNoViolations } = require('jest-axe')
-expect.extend(toHaveNoViolations)
+const { axe, toHaveNoViolations } = require("jest-axe");
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage with react', async () => {
-  render(<App/>, document.body)
-  const results = await axe(document.body)
-  expect(results).toHaveNoViolations()
-})
+it("should demonstrate this matcher`s usage with react", async () => {
+  render(<App />, document.body);
+  const results = await axe(document.body);
+  expect(results).toHaveNoViolations();
+});
 ```
 
 ### Testing React with [React Testing Library](https://testing-library.com/docs/react-testing-library/intro)
 
 ```javascript
-const React = require('react')
-const App = require('./app')
+const React = require("react");
+const App = require("./app");
 
-const { render } = require('@testing-library/react')
-const { axe, toHaveNoViolations } = require('jest-axe')
-expect.extend(toHaveNoViolations)
+const { render } = require("@testing-library/react");
+const { axe, toHaveNoViolations } = require("jest-axe");
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage with react testing library', async () => {
-  const { container } = render(<App/>)
-  const results = await axe(container)
-  
-  expect(results).toHaveNoViolations()
-})
+it("should demonstrate this matcher`s usage with react testing library", async () => {
+  const { container } = render(<App />);
+  const results = await axe(container);
+
+  expect(results).toHaveNoViolations();
+});
 ```
 
 > Note: If you're using `react testing library` <9.0.0 you should be using the
@@ -107,35 +110,35 @@ it('should work with React Portals as well', async () => {
 ### Testing Vue with [Vue Test Utils](https://vue-test-utils.vuejs.org/)
 
 ```javascript
-const App = require('./App.vue')
+const App = require("./App.vue");
 
-const { mount } = require('@vue/test-utils')
-const { axe, toHaveNoViolations } = require('jest-axe')
-expect.extend(toHaveNoViolations)
+const { mount } = require("@vue/test-utils");
+const { axe, toHaveNoViolations } = require("jest-axe");
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage with vue test utils', async () => {
-  const wrapper = mount(Image)
-  const results = await axe(wrapper.element)
+it("should demonstrate this matcher`s usage with vue test utils", async () => {
+  const wrapper = mount(Image);
+  const results = await axe(wrapper.element);
 
-  expect(results).toHaveNoViolations()
-})
+  expect(results).toHaveNoViolations();
+});
 ```
 
 ### Testing Vue with [Vue Testing Library](https://testing-library.com/docs/vue-testing-library/intro)
 
 ```javascript
-const App = require('./app')
+const App = require("./app");
 
-const { render } = require('@testing-library/vue')
-const { axe, toHaveNoViolations } = require('jest-axe')
-expect.extend(toHaveNoViolations)
+const { render } = require("@testing-library/vue");
+const { axe, toHaveNoViolations } = require("jest-axe");
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage with react testing library', async () => {
-  const { container } = render(<App/>)
-  const results = await axe(container)
-  
-  expect(results).toHaveNoViolations()
-})
+it("should demonstrate this matcher`s usage with react testing library", async () => {
+  const { container } = render(<App />);
+  const results = await axe(container);
+
+  expect(results).toHaveNoViolations();
+});
 ```
 > Note: If you're using `vue testing library` <3.0.0 you should be using the
 > [`cleanup`](https://testing-library.com/docs/vue-testing-library/api#cleanup) method. This method removes the rendered application from the DOM and ensures a clean HTML Document for further testing.
@@ -188,29 +191,29 @@ jest.useFakeTimers();
 The `axe` function allows options to be set with the [same options as documented in axe-core](https://github.com/dequelabs/axe-core/blob/master/doc/API.md#options-parameter):
 
 ```javascript
-const { axe, toHaveNoViolations } = require('jest-axe')
+const { axe, toHaveNoViolations } = require("jest-axe");
 
-expect.extend(toHaveNoViolations)
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage with a custom config', async () => {
+it("should demonstrate this matcher`s usage with a custom config", async () => {
   const render = () => `
     <div>
       <img src="#"/>
     </div>
-  `
+  `;
 
   // pass anything that outputs html to axe
-  const html = render()
+  const html = render();
 
   const results = await axe(html, {
     rules: {
       // for demonstration only, don't disable rules that need fixing.
-      'image-alt': { enabled: false }
-    }
-  })
+      "image-alt": { enabled: false },
+    },
+  });
 
-  expect(results).toHaveNoViolations()
-})
+  expect(results).toHaveNoViolations();
+});
 ```
 
 ### Testing isolated components
@@ -222,14 +225,14 @@ When testing with aXe sometimes it assumes you are testing a page. This then res
 You can disable this behaviour with the `region` rule:
 
 ```javascript
-const { configureAxe } = require('jest-axe')
+const { configureAxe } = require("jest-axe");
 
 const axe = configureAxe({
   rules: {
     // disable landmark rules when testing isolated components.
-    'region': { enabled: false }
-  }
-})
+    region: { enabled: false },
+  },
+});
 ```
 
 ## Setting global configuration
@@ -242,55 +245,57 @@ This could be done in [Jest's setup step](https://jestjs.io/docs/en/setup-teardo
 
 ```javascript
 // Global helper file (axe-helper.js)
-const { configureAxe } = require('jest-axe')
+const { configureAxe } = require("jest-axe");
 
 const axe = configureAxe({
   rules: {
     // for demonstration only, don't disable rules that need fixing.
-    'image-alt': { enabled: false }
-  }
-})
+    "image-alt": { enabled: false },
+  },
+});
 
-module.exports = axe
+module.exports = axe;
 ```
 
 ```javascript
 // Individual test file (test.js)
-const { toHaveNoViolations } = require('jest-axe')
-const axe = require('./axe-helper.js')
+const { toHaveNoViolations } = require("jest-axe");
+const axe = require("./axe-helper.js");
 
-expect.extend(toHaveNoViolations)
+expect.extend(toHaveNoViolations);
 
-it('should demonstrate this matcher`s usage with a default config', async () => {
+it("should demonstrate this matcher`s usage with a default config", async () => {
   const render = () => `
     <div>
       <img src="#"/>
     </div>
-  `
+  `;
 
   // pass anything that outputs html to axe
-  const html = render()
+  const html = render();
 
-  expect(await axe(html)).toHaveNoViolations()
-})
+  expect(await axe(html)).toHaveNoViolations();
+});
 ```
 
 ### Setting custom rules and checks.
 
-The configuration object passed to `configureAxe`, accepts a `globalOptions` property to configure the format of the data used by axe and to add custom checks and rules. The property value is the same as the parameter passed to [axe.configure](https://github.com/dequelabs/axe-core/blob/master/doc/API.md#parameters-1). 
+The configuration object passed to `configureAxe`, accepts a `globalOptions` property to configure the format of the data used by axe and to add custom checks and rules. The property value is the same as the parameter passed to [axe.configure](https://github.com/dequelabs/axe-core/blob/master/doc/API.md#parameters-1).
 
 ```javascript
 // Global helper file (axe-helper.js)
-const { configureAxe } = require('jest-axe')
+const { configureAxe } = require("jest-axe");
 
 const axe = configureAxe({
   globalOptions: {
-    checks: [/* custom checks definitions */]
+    checks: [
+      /* custom checks definitions */
+    ],
   },
   // ...
-})
+});
 
-module.exports = axe
+module.exports = axe;
 ```
 
 ### Setting the level of user impact.
@@ -299,19 +304,20 @@ An array which defines which [impact](https://github.com/dequelabs/axe-core/blob
 
 ```javascript
 // Global helper file (axe-helper.js)
-const { configureAxe } = require('jest-axe')
+const { configureAxe } = require("jest-axe");
 
 const axe = configureAxe({
-  impactLevels: ['critical'],
+  impactLevels: ["critical"],
   // ...
-})
+});
 
-module.exports = axe
+module.exports = axe;
 ```
 
 Refer to [Developing Axe-core Rules](https://github.com/dequelabs/axe-core/blob/master/doc/rule-development.md) for instructions on how to develop custom rules and checks.
 
 ## Thanks
+
 - [Jest][Jest] for the great test runner that allows extending matchers.
 - [axe](https://www.deque.com/axe/) for the wonderful axe-core that makes it so easy to do this.
 - Government Digital Service for making coding in the open the default.
