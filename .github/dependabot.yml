@@ -8,13 +8,13 @@ updates:
     groups:
       jest:
         patterns:
-          - 'jest'
-          - 'jest-*'
+          - "jest"
+          - "jest-*"
 
     schedule:
       interval: monthly
-      time: '10:30'
-      timezone: 'Europe/London'
+      time: "10:30"
+      timezone: "Europe/London"
 
     cooldown:
       default-days: 7
@@ -25,8 +25,8 @@ updates:
 
     schedule:
       interval: monthly
-      time: '10:30'
-      timezone: 'Europe/London'
+      time: "10:30"
+      timezone: "Europe/London"
 
     cooldown:
       default-days: 7
