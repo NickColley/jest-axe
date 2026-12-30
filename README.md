@@ -21,10 +21,16 @@ You'll also need to:
 
 Color contrast checks do not work in JSDOM so are turned off in jest-axe.
 
-## Installation:
+## Requirements
+
+- Node.js version 22 and above
+- `jest` version 30 and above
+- `axe-core` version 4 and above
+
+## Installation
 
 ```bash
-npm install --save-dev jest jest-axe jest-environment-jsdom
+npm install --save-dev axe-core jest jest-axe jest-environment-jsdom
 ```
 
 [TypeScript](https://www.typescriptlang.org/) users can install the community maintained types package:

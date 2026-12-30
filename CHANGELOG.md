@@ -1,4 +1,4 @@
-# 12.0.0-beta.0
+# 12.0.0
 
 Note this is a beta release for testing.
 
