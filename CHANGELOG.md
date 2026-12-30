@@ -1,8 +1,9 @@
-# Unreleased (breaking)
+# 12.0.0-beta.0
 
 Requires Node.js 22.x and above.
 
-- Remove dependency on chalk to use native Node.js styleText.
+- [Remove dependency on `chalk` to use native Node.js styleText](https://github.com/NickColley/jest-axe/pull/331)
+- [Move `axe-core` and `jest-matchers-utils` to peerDependencies](https://github.com/NickColley/jest-axe/pull/360)
 
 # 11.0.0
 
