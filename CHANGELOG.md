@@ -1,6 +1,17 @@
 # 12.0.0-beta.0
 
-Requires Node.js 22.x and above.
+Note this is a beta release for testing.
+
+`jest-axe` now checks for an existing `axe-core` dependency before defaulting to `axe-core@^4.14.1`.
+
+## How to upgrade
+
+- check you are running Node.js version 22 or above
+- install `axe-core` with `npm install --save-dev axe-core@latest`
+
+## Pull requests
+
+These changes were made in the following pull requests:
 
 - [Remove dependency on `chalk` to use native Node.js styleText](https://github.com/NickColley/jest-axe/pull/331)
 - [Move `axe-core` and `jest-matchers-utils` to peerDependencies](https://github.com/NickColley/jest-axe/pull/360)
