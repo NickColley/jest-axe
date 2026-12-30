@@ -213,6 +213,21 @@ it('should demonstrate this matcher`s usage with a custom config', async () => {
 })
 ```
 
+### Scoping checks with `include` and `exclude`
+
+Pass a `context` object matching the [axe-core context parameter](https://github.com/dequelabs/axe-core/blob/master/doc/API.md#context-parameter) to limit or exclude elements within the tested HTML or container. String `include` selectors are scoped to the mounted element, and `context` is also supported in `configureAxe`.
+
+```javascript
+const results = await axe(container, {
+  context: {
+    include: ['main'],
+    exclude: ['.ad-banner']
+  }
+})
+
+expect(results).toHaveNoViolations()
+```
+
 ### Testing isolated components
 
 > All page content must be contained by landmarks (region)

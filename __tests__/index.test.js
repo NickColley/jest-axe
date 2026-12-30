@@ -122,6 +122,188 @@ describe("jest-axe", () => {
       expect(violation.id).toBe("link-name");
       expect(violation.description).toBe("Ensure links have discernible text");
     });
+
+    describe("context", () => {
+      afterEach(() => {
+        document.body.innerHTML = "";
+      });
+
+      const mountScopedFixture = () => {
+        document.body.innerHTML = `
+          <div id="outside">
+            <img src="#" class="outside-only" />
+            <a href="#" class="shared"></a>
+          </div>
+          <main id="container">
+            <img src="#" class="keep-img" />
+            <img src="#" class="skip-img" />
+            <section id="sub">
+              <a href="#" class="shared"></a>
+            </section>
+          </main>
+        `;
+        return document.getElementById("container");
+      };
+
+      it("preserves default scope to the mounted element when context is omitted", async () => {
+        const container = mountScopedFixture();
+        const results = await axe(container);
+        const targets = results.violations.flatMap((v) =>
+          v.nodes.flatMap((n) => n.target),
+        );
+        expect(targets).toContain(".keep-img");
+        expect(targets).toContain(".skip-img");
+        expect(targets).toContain("#sub > a");
+        expect(targets).not.toContain(".outside-only");
+        expect(targets).not.toContain("#outside > a");
+      });
+
+      it("excludes matching elements with a selector string", async () => {
+        const container = mountScopedFixture();
+        const results = await axe(container, {
+          context: { exclude: ".skip-img" },
+        });
+        expect(results.violations.map((v) => v.id)).toEqual([
+          "image-alt",
+          "link-name",
+        ]);
+        const imageTargets = results.violations
+          .find((v) => v.id === "image-alt")
+          .nodes.flatMap((n) => n.target);
+        expect(imageTargets).toEqual([".keep-img"]);
+        expect(results.toolOptions.context).toBeUndefined();
+      });
+
+      it("excludes matching elements with an array of selectors", async () => {
+        const container = mountScopedFixture();
+        const results = await axe(container, {
+          context: { exclude: [".skip-img", "#sub"] },
+        });
+        expect(results.violations.map((v) => v.id)).toEqual(["image-alt"]);
+        expect(results.violations[0].nodes.flatMap((n) => n.target)).toEqual([
+          ".keep-img",
+        ]);
+      });
+
+      it("scopes string include selectors to the mounted element", async () => {
+        const container = mountScopedFixture();
+        const results = await axe(container, {
+          context: { include: ".shared" },
+        });
+        expect(results.violations.map((v) => v.id)).toEqual(["link-name"]);
+        expect(results.violations[0].nodes).toHaveLength(1);
+        expect(results.violations[0].nodes[0].target).toEqual(["#sub > a"]);
+      });
+
+      it("supports include matching the mounted element itself", async () => {
+        const container = mountScopedFixture();
+        const results = await axe(container, {
+          context: { include: "#container", exclude: ".skip-img" },
+        });
+        expect(results.violations.map((v) => v.id)).toEqual([
+          "image-alt",
+          "link-name",
+        ]);
+        const imageTargets = results.violations
+          .find((v) => v.id === "image-alt")
+          .nodes.flatMap((n) => n.target);
+        expect(imageTargets).toEqual([".keep-img"]);
+      });
+
+      it("supports combining include and exclude selectors", async () => {
+        const container = mountScopedFixture();
+        const results = await axe(container, {
+          context: { include: "#container", exclude: [".skip-img", "#sub"] },
+        });
+        expect(results.violations.map((v) => v.id)).toEqual(["image-alt"]);
+        expect(results.violations[0].nodes.flatMap((n) => n.target)).toEqual([
+          ".keep-img",
+        ]);
+      });
+
+      it("rejects and restores document.body when include matches nothing inside the mounted element", async () => {
+        const container = mountScopedFixture();
+        await expect(
+          axe(container, { context: { include: ".outside-only" } }),
+        ).rejects.toThrow("No elements found for include in page Context");
+
+        const sentinel = document.createElement("div");
+        sentinel.id = "sentinel";
+        document.body.innerHTML = "";
+        document.body.appendChild(sentinel);
+
+        await expect(
+          axe('<main><img src="#" /></main>', {
+            context: { include: ".missing" },
+          }),
+        ).rejects.toThrow("No elements found for include in page Context");
+
+        expect(document.body.childElementCount).toBe(1);
+        expect(document.body.firstChild).toEqual(sentinel);
+      });
+
+      it("supports DOM node references in context without cloning or mutating options", async () => {
+        const container = mountScopedFixture();
+        const skipImg = container.querySelector(".skip-img");
+        const options = {
+          context: { exclude: [skipImg] },
+        };
+        const results = await axe(container, options);
+        const imageTargets = results.violations
+          .find((v) => v.id === "image-alt")
+          .nodes.flatMap((n) => n.target);
+        expect(imageTargets).toEqual([".keep-img"]);
+        expect(options.context.exclude).toEqual([skipImg]);
+      });
+
+      it("supports default context in configureAxe and per-call overrides", async () => {
+        const container = mountScopedFixture();
+        const configured = configureAxe({
+          context: { exclude: ".skip-img" },
+        });
+
+        // Default exclude applies
+        const defaultResults = await configured(container);
+        expect(
+          defaultResults.violations
+            .find((v) => v.id === "image-alt")
+            .nodes.flatMap((n) => n.target),
+        ).toEqual([".keep-img"]);
+
+        // Per-call include keeps default exclude
+        const narrowedResults = await configured(container, {
+          context: { include: ".shared" },
+        });
+        expect(narrowedResults.violations.map((v) => v.id)).toEqual([
+          "link-name",
+        ]);
+        expect(narrowedResults.violations[0].nodes).toHaveLength(1);
+
+        // Per-call exclude overrides default exclude
+        const overriddenResults = await configured(container, {
+          context: { exclude: [".keep-img", "#sub"] },
+        });
+        expect(overriddenResults.violations.map((v) => v.id)).toEqual([
+          "image-alt",
+        ]);
+        expect(
+          overriddenResults.violations[0].nodes.flatMap((n) => n.target),
+        ).toEqual([".skip-img"]);
+      });
+
+      it("supports context with HTML strings", async () => {
+        const html = `
+          <main>
+            <img src="#" class="skip-img" />
+            <a href="http://gov.uk">Visit GOV.UK</a>
+          </main>
+        `;
+        const results = await axe(html, {
+          context: { exclude: ".skip-img" },
+        });
+        expect(results.violations).toEqual([]);
+      });
+    });
   });
 
   describe("toHaveNoViolations", () => {

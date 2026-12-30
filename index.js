@@ -38,15 +38,83 @@ function mount(html) {
 }
 
 /**
+ * Resolves a CSS selector string relative to the mounted root element.
+ * @param {string} selector CSS selector string
+ * @param {Element} element mounted root element
+ * @returns {Element[]} matching elements within or equal to element
+ */
+function scopeSelector(selector, element) {
+  const matches = Array.from(element.querySelectorAll(selector));
+  if (typeof element.matches === "function" && element.matches(selector)) {
+    matches.unshift(element);
+  }
+  return matches;
+}
+
+/**
+ * Scopes string selectors in an axe context include value to the mounted element.
+ * Non-string selectors (DOM nodes, NodeLists, frame selectors, labelled selectors)
+ * are preserved as-is.
+ * @param {*} include axe-core context include value
+ * @param {Element} element mounted root element
+ * @returns {*} scoped include value
+ */
+function scopeInclude(include, element) {
+  if (typeof include === "string") {
+    return scopeSelector(include, element);
+  }
+
+  if (Array.isArray(include)) {
+    return include.flatMap((selector) =>
+      typeof selector === "string"
+        ? scopeSelector(selector, element)
+        : [selector],
+    );
+  }
+
+  return include;
+}
+
+/**
+ * Builds the axe-core context argument from the mounted element and optional context overrides.
+ * @param {Element} element mounted root element
+ * @param {object} [runnerContext] default context from configureAxe
+ * @param {object} [additionalContext] per-call context override
+ * @returns {Element | object} context argument for axe-core#run
+ */
+function resolveContext(element, runnerContext, additionalContext) {
+  if (!runnerContext && !additionalContext) {
+    return element;
+  }
+
+  const context = { ...runnerContext, ...additionalContext };
+  if (context.include === undefined) {
+    return { ...context, include: [element] };
+  }
+
+  const include = scopeInclude(context.include, element);
+  if (Array.isArray(include) && include.length === 0) {
+    throw new Error("No elements found for include in page Context");
+  }
+
+  return { ...context, include };
+}
+
+/**
  * Small wrapper for axe-core#run that enables promises (required for Jest),
  * default options and injects html to be tested
  * @param {object} [options] default options to use in all instances
  * @param {object} [options.globalOptions] Global axe-core configuration (See https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#api-name-axeconfigure)
+ * @param {object} [options.context] Default axe-core context configuration (include/exclude) (See https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#context-parameter)
  * @param {object} [options.*] Any other property will be passed as the runner configuration (See https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#options-parameter)
  * @returns {function} returns instance of axe
  */
 function configureAxe(options = {}) {
-  const { globalOptions = {}, ...runnerOptions } = options;
+  const {
+    globalOptions = {},
+    context: runnerContext,
+    ...runnerOptions
+  } = options;
 
   // Set the global configuration for axe-core
   // https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#api-name-axeconfigure
@@ -69,18 +137,31 @@ function configureAxe(options = {}) {
    * default options and injects html to be tested
    * @param {string} html requires a html string to be injected into the body
    * @param {object} [additionalOptions] aXe options to merge with default options
+   * @param {object} [additionalOptions.context] axe-core context configuration (include/exclude) to scope the run
    * @returns {promise} returns promise that will resolve with axe-core#run results object
    */
   return function axe(html, additionalOptions = {}) {
+    const { context: additionalContext, ...callOptions } =
+      additionalOptions ?? {};
     const [element, restore] = mount(html);
-    const options = merge({}, runnerOptions, additionalOptions);
+    const options = merge({}, runnerOptions, callOptions);
 
     return new Promise((resolve, reject) => {
-      axeCore.run(element, options, (err, results) => {
+      try {
+        const context = resolveContext(
+          element,
+          runnerContext,
+          additionalContext,
+        );
+        axeCore.run(context, options, (err, results) => {
+          restore();
+          if (err) reject(err);
+          resolve(results);
+        });
+      } catch (err) {
         restore();
-        if (err) reject(err);
-        resolve(results);
-      });
+        reject(err);
+      }
     });
   };
 }
