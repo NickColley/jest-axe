@@ -4,7 +4,7 @@
   "description": "Custom Jest matcher for aXe for testing accessibility",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NickColley/jest-axe"
+    "url": "git+https://github.com/NickColley/jest-axe.git"
   },
   "main": "index.js",
   "files": [
